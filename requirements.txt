@@ -1,0 +1,1 @@
+# Projekt korzysta wyłącznie z biblioteki standardowej Pythona.

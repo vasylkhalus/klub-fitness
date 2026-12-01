@@ -1,6 +1,6 @@
-from karnety import czy_karnet_aktywny, kup_karnet
-from konta import usun_uzytkownika_z_bazy
-from zajecia import (
+from .karnety import czy_karnet_aktywny, kup_karnet
+from .konta import usun_uzytkownika_z_bazy
+from .zajecia import (
     anuluj_rezerwacje,
     dodaj_zajecia_trener,
     wyswietl_harmonogram,
@@ -62,9 +62,9 @@ def panel_uzytkownika(login: str, baza: dict):
             if wybor == "1":
                 wyswietl_harmonogram(baza, login)
                 for z in baza["zajecia"]:
-                    zapisani_str = (
-                        ", ".join(z["zapisani"]) if z["zapisani"] else "brak"
-                    )
+                    zapisani_str = "brak"
+                    if z["zapisani"]:
+                        zapisani_str = ", ".join(z["zapisani"])
                     print(
                         f"   -> Zapisani na [{z['id']}] {z['nazwa']}: {zapisani_str}"
                     )
@@ -74,11 +74,9 @@ def panel_uzytkownika(login: str, baza: dict):
                 print("\nLista klubowiczów:")
                 for u_login, u_dane in baza["uzytkownicy"].items():
                     if u_dane["rola"] == "klubowicz":
-                        status = (
-                            f"Aktywny (do {u_dane['karnet_do']})"
-                            if czy_karnet_aktywny(u_dane)
-                            else "Nieaktywny"
-                        )
+                        status = "Nieaktywny"
+                        if czy_karnet_aktywny(u_dane):
+                            status = f"Aktywny (do {u_dane['karnet_do']})"
                         print(f"- {u_login} (karnet: {status})")
             elif wybor == "4":
                 cel = input(

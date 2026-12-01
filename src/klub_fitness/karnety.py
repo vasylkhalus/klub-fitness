@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from baza import zapisz_baze
+from .baza import zapisz_baze
 
 
 def czy_karnet_aktywny(dane_uzytkownika: dict) -> bool:

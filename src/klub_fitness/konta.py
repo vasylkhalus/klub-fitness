@@ -1,6 +1,6 @@
 import hashlib
 
-from baza import zapisz_baze
+from .baza import zapisz_baze
 
 
 def zahashuj_haslo(haslo: str) -> str:
@@ -32,7 +32,9 @@ def rejestracja(baza: dict):
 
     print("Wybierz typ konta: 1 - Klubowicz | 2 - Trener")
     wybor_roli = input("Rola (domyślnie 1): ").strip()
-    rola = "trener" if wybor_roli == "2" else "klubowicz"
+    rola = "klubowicz"
+    if wybor_roli == "2":
+        rola = "trener"
 
     uzytkownicy[login] = {
         "haslo": zahashuj_haslo(haslo),
@@ -49,16 +51,18 @@ def logowanie(baza: dict):
     login = input("Login: ").strip()
     haslo = input("Hasło: ").strip()
 
-    dane_uzytkownika = baza["uzytkownicy"].get(login)
+    if login not in baza["uzytkownicy"]:
+        print("Błąd: Nieprawidłowy login lub hasło.")
+        return None
 
-    if dane_uzytkownika and dane_uzytkownika["haslo"] == zahashuj_haslo(haslo):
+    dane_uzytkownika = baza["uzytkownicy"][login]
+    if dane_uzytkownika["haslo"] == zahashuj_haslo(haslo):
         print(
             f"\nZalogowano pomyślnie! Witaj w klubie, {login} (rola: {dane_uzytkownika['rola']})."
         )
         return login
-    else:
-        print("Błąd: Nieprawidłowy login lub hasło.")
-        return None
+    print("Błąd: Nieprawidłowy login lub hasło.")
+    return None
 
 
 def usun_uzytkownika_z_bazy(login_do_usuniecia: str, baza: dict):
