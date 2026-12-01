@@ -1,4 +1,4 @@
-from baza import zapisz_baze
+from .baza import zapisz_baze
 
 
 def wyswietl_harmonogram(baza: dict, aktualny_login: str = None):
@@ -42,7 +42,11 @@ def zarezerwuj_zajecia(login: str, baza: dict):
     if wybrane_id == 0:
         return
 
-    wybrane_zajecia = next((z for z in zajecia if z["id"] == wybrane_id), None)
+    wybrane_zajecia = None
+    for zajecie in zajecia:
+        if zajecie["id"] == wybrane_id:
+            wybrane_zajecia = zajecie
+            break
 
     if not wybrane_zajecia:
         print("Błąd: Nie znaleziono zajęć o podanym ID.")
@@ -64,7 +68,10 @@ def zarezerwuj_zajecia(login: str, baza: dict):
 
 
 def anuluj_rezerwacje(login: str, baza: dict):
-    moje_zajecia = [z for z in baza["zajecia"] if login in z["zapisani"]]
+    moje_zajecia = []
+    for zajecie in baza["zajecia"]:
+        if login in zajecie["zapisani"]:
+            moje_zajecia.append(zajecie)
 
     if not moje_zajecia:
         print("\nNie jesteś zapisany/a na żadne zajęcia.")
@@ -85,9 +92,11 @@ def anuluj_rezerwacje(login: str, baza: dict):
     if wybrane_id == 0:
         return
 
-    zajecia_do_anulowania = next(
-        (z for z in moje_zajecia if z["id"] == wybrane_id), None
-    )
+    zajecia_do_anulowania = None
+    for zajecie in moje_zajecia:
+        if zajecie["id"] == wybrane_id:
+            zajecia_do_anulowania = zajecie
+            break
     if zajecia_do_anulowania:
         zajecia_do_anulowania["zapisani"].remove(login)
         zapisz_baze(baza)
@@ -109,7 +118,10 @@ def dodaj_zajecia_trener(login: str, baza: dict):
         print("Błąd: Limit miejsc musi być liczbą dodatnią.")
         return
 
-    nowe_id = max((z["id"] for z in baza["zajecia"]), default=0) + 1
+    nowe_id = 1
+    for zajecie in baza["zajecia"]:
+        if zajecie["id"] >= nowe_id:
+            nowe_id = zajecie["id"] + 1
     baza["zajecia"].append(
         {
             "id": nowe_id,

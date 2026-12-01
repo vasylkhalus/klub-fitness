@@ -1,7 +1,7 @@
 import json
-import os
+from pathlib import Path
 
-PLIK_BAZY = "baza_klubu.json"
+PLIK_BAZY = Path(__file__).resolve().parents[2] / "baza_klubu.json"
 
 
 def domyslna_baza() -> dict:
@@ -39,7 +39,7 @@ def domyslna_baza() -> dict:
 
 def wczytaj_baze() -> dict:
     """Wczytuje bazę z pliku JSON lub tworzy nową według schematu."""
-    if not os.path.exists(PLIK_BAZY):
+    if not PLIK_BAZY.exists():
         baza = domyslna_baza()
         zapisz_baze(baza)
         return baza

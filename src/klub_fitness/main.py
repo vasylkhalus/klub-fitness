@@ -1,7 +1,13 @@
-from baza import wczytaj_baze
-from konta import logowanie, rejestracja
-from panel import panel_uzytkownika
-from zajecia import wyswietl_harmonogram
+import sys
+from pathlib import Path
+
+# Dzięki temu aplikację można uruchomić z terminala i bezpośrednio z IDE.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from klub_fitness.baza import wczytaj_baze
+from klub_fitness.konta import logowanie, rejestracja
+from klub_fitness.panel import panel_uzytkownika
+from klub_fitness.zajecia import wyswietl_harmonogram
 
 
 def main():
