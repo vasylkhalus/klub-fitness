@@ -22,15 +22,6 @@ Po uruchomieniu wybierz `1. Rejestracja`, utwórz konto klubowicza, następnie z
 
 Rezerwacja wymaga aktywnego karnetu. Jeśli plik bazy jest uszkodzony, program zachowuje go pod nazwą `baza_klubu.uszkodzona-<data>.json` i tworzy nową bazę.
 
-### Konto trenera
-
-Założenie konta trenera wymaga kodu ustawionego przed uruchomieniem w zmiennej środowiskowej. Bez niej można zakładać tylko konta klubowiczów:
-
-```bash
-export KLUB_KOD_TRENERA="wybrany-kod"  # Windows PowerShell: $env:KLUB_KOD_TRENERA="wybrany-kod"
-python3 src/klub_fitness/main.py
-```
-
 ## Testy
 
 Testy logiki (konta, karnety, zajęcia, baza) używają `pytest` i nie zmieniają pliku `baza_klubu.json`:

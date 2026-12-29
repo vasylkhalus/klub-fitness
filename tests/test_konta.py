@@ -11,24 +11,12 @@ def baza_z_ania(baza, wpisz):
 
 
 @pytest.mark.parametrize(
-    "odpowiedzi, rola",
-    [(("1",), "klubowicz"), (("",), "klubowicz"), (("2", "tajny-kod"), "trener")],
+    "wybor, rola", [("1", "klubowicz"), ("", "klubowicz"), ("2", "trener")]
 )
-def test_rejestracja_ustawia_role(baza, wpisz, monkeypatch, odpowiedzi, rola):
-    monkeypatch.setenv("KLUB_KOD_TRENERA", "tajny-kod")
-    wpisz("jan", "haslo123", "haslo123", *odpowiedzi)
+def test_rejestracja_ustawia_role(baza, wpisz, wybor, rola):
+    wpisz("jan", "haslo123", "haslo123", wybor)
     rejestracja(baza)
     assert baza["uzytkownicy"]["jan"]["rola"] == rola
-
-
-@pytest.mark.parametrize("ustawiony, podany", [("tajny-kod", "zły"), ("", "")])
-def test_bez_poprawnego_kodu_nie_powstaje_konto_trenera(
-    baza, wpisz, monkeypatch, ustawiony, podany
-):
-    monkeypatch.setenv("KLUB_KOD_TRENERA", ustawiony)
-    wpisz("jan", "haslo123", "haslo123", "2", podany)
-    rejestracja(baza)
-    assert baza["uzytkownicy"] == {}
 
 
 def test_haslo_nie_jest_zapisane_jawnie(baza_z_ania):
