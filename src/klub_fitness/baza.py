@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from pathlib import Path
 
 PLIK_BAZY = Path(__file__).resolve().parents[2] / "baza_klubu.json"
@@ -37,21 +38,32 @@ def domyslna_baza() -> dict:
     }
 
 
+def czy_poprawna_struktura(dane) -> bool:
+    return isinstance(dane, dict) and "uzytkownicy" in dane and "zajecia" in dane
+
+
+def odloz_uszkodzony_plik():
+    """Zmienia nazwę uszkodzonej bazy, aby kolejny zapis jej nie nadpisał."""
+    znacznik = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    kopia = PLIK_BAZY.with_name(f"{PLIK_BAZY.stem}.uszkodzona-{znacznik}.json")
+    PLIK_BAZY.rename(kopia)
+    print(f"Uwaga: Plik bazy jest uszkodzony. Zachowano go jako {kopia.name}.")
+
+
 def wczytaj_baze() -> dict:
     """Wczytuje bazę z pliku JSON lub tworzy nową według schematu."""
-    if not PLIK_BAZY.exists():
-        baza = domyslna_baza()
-        zapisz_baze(baza)
-        return baza
-
-    try:
-        with open(PLIK_BAZY, "r", encoding="utf-8") as plik:
-            dane = json.load(plik)
-            if "uzytkownicy" not in dane or "zajecia" not in dane:
-                return domyslna_baza()
+    if PLIK_BAZY.exists():
+        try:
+            dane = json.loads(PLIK_BAZY.read_text(encoding="utf-8"))
+        except ValueError:  # niepoprawny JSON lub kodowanie
+            dane = None
+        if czy_poprawna_struktura(dane):
             return dane
-    except (json.JSONDecodeError, IOError):
-        return domyslna_baza()
+        odloz_uszkodzony_plik()
+
+    baza = domyslna_baza()
+    zapisz_baze(baza)
+    return baza
 
 
 def zapisz_baze(baza: dict):

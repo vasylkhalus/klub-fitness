@@ -5,7 +5,7 @@ Konsolowy MVP do obsługi klubu fitness. Użytkownik może utworzyć konto klubo
 ## Wymagania
 
 - Python 3.10 lub nowszy
-- Brak zewnętrznych bibliotek (zależności są w `requirements.txt`)
+- Aplikacja korzysta tylko z biblioteki standardowej; `pytest` z `requirements.txt` jest potrzebny do testów
 
 ## Uruchomienie
 
@@ -18,14 +18,25 @@ pip install -r requirements.txt
 python3 src/klub_fitness/main.py
 ```
 
-Po uruchomieniu wybierz `1. Rejestracja`, utwórz konto klubowicza, następnie zaloguj się i użyj opcji `2. Zarezerwuj miejsce na zajęciach`. Zakończ program opcją `4` w menu głównym. Zapisane dane pozostaną w `baza_klubu.json` także po ponownym uruchomieniu.
+Po uruchomieniu wybierz `1. Rejestracja`, utwórz konto klubowicza, następnie zaloguj się, kup karnet (opcja `4. Kup karnet`) i użyj opcji `2. Zarezerwuj miejsce na zajęciach`. Zakończ program opcją `4` w menu głównym. Zapisane dane pozostaną w `baza_klubu.json` także po ponownym uruchomieniu.
+
+Rezerwacja wymaga aktywnego karnetu. Jeśli plik bazy jest uszkodzony, program zachowuje go pod nazwą `baza_klubu.uszkodzona-<data>.json` i tworzy nową bazę.
+
+### Konto trenera
+
+Założenie konta trenera wymaga kodu ustawionego przed uruchomieniem w zmiennej środowiskowej. Bez niej można zakładać tylko konta klubowiczów:
+
+```bash
+export KLUB_KOD_TRENERA="wybrany-kod"  # Windows PowerShell: $env:KLUB_KOD_TRENERA="wybrany-kod"
+python3 src/klub_fitness/main.py
+```
 
 ## Testy
 
-Testy używają `unittest` z biblioteki standardowej Pythona:
+Testy logiki (konta, karnety, zajęcia, baza) używają `pytest` i nie zmieniają pliku `baza_klubu.json`:
 
 ```bash
-PYTHONPATH=src python -m unittest discover -s tests -v
+python -m pytest
 ```
 
 ## Układ projektu
@@ -38,7 +49,8 @@ src/klub_fitness/   kod aplikacji podzielony na moduły
   zajecia.py        harmonogram i rezerwacje
   karnety.py        obsługa karnetów
   panel.py          panel klubowicza i trenera
-tests/              testy jednostkowe ścieżki MVP
+tests/              testy pytest dla logiki aplikacji
+pytest.ini          konfiguracja pytest
 baza_klubu.json     trwałe dane aplikacji
 requirements.txt    zależności projektu
 ```
