@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
@@ -32,6 +33,8 @@ class MvpTests(unittest.TestCase):
     def test_rezerwacja_zapisuje_dane_i_pilnuje_limitow(self):
         zajecie = self.dane["zajecia"][0]
         zajecie["limit_miejsc"] = 1
+        for login in ("ania", "bartek"):
+            self.dane["uzytkownicy"][login] = {"karnet_do": date.today().isoformat()}
         with patch("builtins.input", return_value=str(zajecie["id"])):
             zajecia.zarezerwuj_zajecia("ania", self.dane)
         self.assertEqual(["ania"], zajecie["zapisani"])

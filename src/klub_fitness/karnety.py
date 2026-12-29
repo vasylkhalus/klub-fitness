@@ -2,6 +2,11 @@ from datetime import date, timedelta
 
 from .baza import zapisz_baze
 
+RODZAJE_KARNETOW = {
+    "1": ("miesięczny", 30),
+    "2": ("roczny", 365),
+}
+
 
 def czy_karnet_aktywny(dane_uzytkownika: dict) -> bool:
     """Sprawdza, czy użytkownik posiada ważny karnet."""
@@ -18,25 +23,18 @@ def kup_karnet(dane: dict, baza: dict):
         return
 
     print("\n--- ZAKUP KARNETU ---")
-    print("1. Karnet miesięczny (30 dni)")
-    print("2. Karnet roczny (365 dni)")
+    for numer, (typ, dni) in RODZAJE_KARNETOW.items():
+        print(f"{numer}. Karnet {typ} ({dni} dni)")
     print("0. Anuluj")
 
     wybor = input("Wybierz rodzaj karnetu: ").strip()
-
-    if wybor == "1":
-        dni = 30
-        typ = "miesięczny"
-    elif wybor == "2":
-        dni = 365
-        typ = "roczny"
-    elif wybor == "0":
+    if wybor == "0":
         return
-    else:
+    if wybor not in RODZAJE_KARNETOW:
         print("Błąd: Nieprawidłowy wybór.")
         return
 
-    data_konca = date.today() + timedelta(days=dni)
-    dane["karnet_do"] = data_konca.isoformat()
+    typ, dni = RODZAJE_KARNETOW[wybor]
+    dane["karnet_do"] = (date.today() + timedelta(days=dni)).isoformat()
     zapisz_baze(baza)
     print(f"Kupiono karnet {typ}! Ważny do: {dane['karnet_do']}.")
